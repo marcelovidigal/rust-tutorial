@@ -26,3 +26,5 @@ ollama_v4/target/
 
 # scripts (CLI Rust orca-bots)
 scripts/orca-bots/target/
+
+teste_orca/target

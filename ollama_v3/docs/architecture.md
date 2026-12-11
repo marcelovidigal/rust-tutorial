@@ -33,7 +33,7 @@ frontend that renders the UI, and a native backend that talks to Ollama.
 1. On load, `main.rs` spawns `net::load_models`, which calls `GET /api/models`
    and fills `App::models`.
 2. A keypress goes through `handle_key`, mirroring v2: global shortcuts
-   (Ctrl+O), then the picker, then chat keys.
+   (F2), then the picker, then chat keys.
 3. On Enter, `App::submit` adds the user message and an empty assistant message
    and returns the wire messages. `net::run_chat` POSTs them to `/api/chat`.
 4. The backend streams the reply as SSE `token` events; `net::stream_chat`

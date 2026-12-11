@@ -45,7 +45,7 @@ terminal.draw_web({ let s = state.clone(); move |f| ui::draw(f, &s.borrow()) });
 ## 3. Keyboard
 
 `KeyEvent` carries `code` plus `ctrl`/`alt`/`shift` booleans. `handle_key`
-mirrors v2: Ctrl+O opens the model picker, Enter submits, Esc cancels, arrows
+mirrors v2: F2 opens the model picker, Enter submits, Esc cancels, arrows
 scroll, and printable characters append to the input.
 
 ## 4. Streaming replies

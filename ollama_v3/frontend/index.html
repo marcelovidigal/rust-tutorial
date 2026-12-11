@@ -4,9 +4,41 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ollama Chat (Ratzilla)</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/fira_code.min.css"
+  />
   <link data-trunk rel="rust" data-wasm-opt="z" />
   <style>
-    html, body { margin: 0; height: 100%; background: #0e1116; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0e1116;
+    }
+    /* ratzilla's DomBackend assumes ~10px x 20px cells (see get_window_size
+       in ratzilla's utils.rs) when sizing the ratatui buffer on resize, but
+       measures the *actual* rendered cell size from this font to build the
+       DOM grid. If the two disagree the grid overflows the viewport and a
+       resize can panic (buffer/grid size mismatch) and freeze the page.
+       Fira Code at 16px renders very close to 10x20px, matching ratzilla's
+       assumption (same font/size used in ratzilla's own example). */
+    pre {
+      font-family: "Fira Code", monospace;
+      font-size: 16px;
+      line-height: normal;
+      margin: 0;
+      /* Fira Code's whole point is programming ligatures (->, ==, www, ...),
+         enabled by default via the "calt" OpenType feature. Each terminal
+         cell is a fixed `1ch`-wide <span> (see get_cell_style_as_css); a
+         ligature glyph is visually wider than that and bleeds into/past the
+         neighbouring cell instead of being clipped, which looks like text
+         escaping the input box to the right. Disable ligatures so every
+         glyph stays exactly one cell wide. */
+      font-variant-ligatures: none;
+      font-feature-settings: "calt" 0, "liga" 0, "dlig" 0;
+    }
   </style>
 </head>
 <body></body>

@@ -18,7 +18,7 @@ pub fn draw(f: &mut Frame, app: &App) {
     let [head, body, input, foot] = Layout::vertical([
         Constraint::Length(3),
         Constraint::Min(3),
-        Constraint::Length(3),
+        Constraint::Length(6),
         Constraint::Length(1),
     ])
     .areas(f.area());
@@ -29,7 +29,7 @@ pub fn draw(f: &mut Frame, app: &App) {
     f.render_widget(
         Line::from(vec![
             Span::raw(format!(" {} ", app.status)).fg(ACCENT),
-            "│ Enter enviar · Ctrl+O modelo · ↑↓ rolar · Esc cancelar".dark_gray(),
+            "│ Enter enviar · F2 modelo · ↑↓ rolar · Esc cancelar".dark_gray(),
         ]),
         foot,
     );
@@ -105,7 +105,7 @@ fn prompt(f: &mut Frame, area: Rect, app: &App) {
     );
 }
 
-/// Centered pop-up list for choosing the model (opened with Ctrl+O).
+/// Centered pop-up list for choosing the model (opened with F2).
 fn picker(f: &mut Frame, app: &App) {
     let area = f.area();
     let h = (app.models.len() as u16 + 2).clamp(3, area.height.saturating_sub(2));

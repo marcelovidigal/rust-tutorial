@@ -75,7 +75,7 @@ In Compose, `OLLAMA_HOSTS` is `http://host.docker.internal:11434,http://ollama:1
 | Key | Action |
 |---|---|
 | Enter | Send message |
-| Ctrl+O | Open the model picker (↑↓ move, Enter select, Esc close) |
+| F2 | Open the model picker (↑↓ move, Enter select, Esc close) |
 | ↑ / ↓ | Scroll the conversation |
 | Esc | Cancel the reply being generated (client-side) |
 

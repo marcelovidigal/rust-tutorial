@@ -17,7 +17,7 @@ network, or inside a self-contained Docker stack that bundles Ollama.
 
 | ID | Requirement | Status |
 |---|---|---|
-| F1 | List installed models and let the user pick one | Done (Ctrl+O) |
+| F1 | List installed models and let the user pick one | Done (F2) |
 | F2 | Send a message and show the reply streaming in | Done (SSE) |
 | F3 | Keep conversation context across turns | Done (in the browser) |
 | F4 | Cancel a reply in progress | Partial (client stops; backend keeps generating) |

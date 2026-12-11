@@ -11,8 +11,9 @@
       save:    orca-dir (itens 'bot*')  ->  backup
       restore: backup                   ->  orca-dir
 
-    A pasta de backup padrão é "orca\bots" relativa ao diretório atual (onde
-    você executou o comando). Use -Backup e -OrcaDir para sobrescrever.
+    A pasta de backup padrão é "orca\bots" na raiz do projeto aberto (onde
+    está a pasta .git), não no diretório onde você executou o comando. Use
+    -Backup e -OrcaDir para sobrescrever.
 
     Feche o orca antes de rodar, para o SQLite ficar consistente.
 
@@ -20,7 +21,7 @@
     'save' para backup, 'restore' para restaurar.
 
 .PARAMETER Backup
-    Pasta de backup. Default: .\orca\bots (relativo ao diretório atual).
+    Pasta de backup. Default: <raiz do projeto>\orca\bots.
 
 .PARAMETER OrcaDir
     Pasta de dados do orca. Default: %APPDATA%\orca (Windows).
@@ -72,8 +73,23 @@ function Get-DefaultOrcaDir {
     }
 }
 
+# Raiz do projeto aberto (onde fica a pasta .git), para que o backup caia
+# sempre em "<raiz>\orca\bots" -- não na pasta onde o comando foi executado.
+# Parte de $PSScriptRoot (a pasta deste script, "scripts\") e sobe até achar
+# o marcador ".git".
+function Find-ProjectRoot {
+    $dir = Get-Item -LiteralPath $PSScriptRoot
+    while ($dir) {
+        if (Test-Path -LiteralPath (Join-Path $dir.FullName '.git')) {
+            return $dir.FullName
+        }
+        $dir = $dir.Parent
+    }
+    throw "não foi possível localizar a raiz do projeto (pasta '.git'); use -Backup"
+}
+
 # Defaults.
-if (-not $Backup)  { $Backup  = Join-Path (Get-Location).Path 'orca\bots' }
+if (-not $Backup)  { $Backup  = Join-Path (Find-ProjectRoot) 'orca\bots' }
 if (-not $OrcaDir) { $OrcaDir = Get-DefaultOrcaDir }
 
 $BackupFull = [System.IO.Path]::GetFullPath($Backup)

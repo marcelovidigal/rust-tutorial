@@ -9,7 +9,12 @@ path = "src/main.rs"
 
 [dependencies]
 # ratatui is re-exported as `ratzilla::ratatui`, so it is not a direct dep.
-ratzilla = "0.3"
+# Vendored + patched locally (see vendor/ratzilla): upstream 0.3.1 has a
+# UTF-8 byte/char-count bug that drops accented characters (event.rs) and a
+# terminal-size mismatch that breaks text wrapping / overflows the page on
+# resize (backend/dom.rs). See vendor/ratzilla/src/event.rs and
+# vendor/ratzilla/src/backend/dom.rs for the exact patches.
+ratzilla = { path = "vendor/ratzilla" }
 # ratatui-core (pulled by ratzilla) needs a critical-section implementation;
 # on wasm32 (which has std) the `std` feature provides one.
 critical-section = { version = "1", features = ["std"] }

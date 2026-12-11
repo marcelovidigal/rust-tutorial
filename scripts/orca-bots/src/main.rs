@@ -3,8 +3,9 @@
 //! O orca guarda os dados de bot na pasta de dados do app (no Windows,
 //! %APPDATA%\orca): os itens `bot-items.sqlite`, `bot-work.sqlite`,
 //! `bot-look-around.json`, `bot-linked-skills\`, etc. Este CLI copia esses
-//! itens para uma pasta de backup (por padrão `./orca/bots`, relativa ao
-//! diretório onde você executou o comando) e os restaura em outra máquina.
+//! itens para uma pasta de backup (por padrão `orca/bots` na raiz do projeto
+//! aberto, não no diretório onde você executou o comando) e os restaura em
+//! outra máquina.
 //!
 //!   save    orca-dir (itens `bot*`)  ->  backup
 //!   restore backup                   ->  orca-dir
@@ -205,6 +206,24 @@ fn remove_if_exists(p: &Path) -> io::Result<()> {
     }
 }
 
+/// Raiz do projeto aberto (onde fica a pasta `.git`), para que o backup caia
+/// sempre em `<raiz>/orca/bots` — não na pasta onde o comando foi executado
+/// (que varia: `cd scripts/orca-bots && cargo run` vs. rodar o `.exe` direto).
+///
+/// Parte de `CARGO_MANIFEST_DIR` (a pasta deste crate, `scripts/orca-bots`,
+/// gravada no binário em tempo de compilação) e sobe os diretórios até achar
+/// um marcador `.git`. Funciona mesmo que a estrutura de pastas mude, desde
+/// que o crate continue dentro do repositório.
+fn project_root() -> Option<PathBuf> {
+    let mut dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    loop {
+        if dir.join(".git").exists() {
+            return Some(dir.to_path_buf());
+        }
+        dir = dir.parent()?;
+    }
+}
+
 /// Pasta de dados do orca por plataforma.
 fn default_orca_dir() -> Option<PathBuf> {
     if cfg!(windows) {
@@ -255,10 +274,12 @@ fn parse_args() -> Result<Option<Options>, String> {
 
     let backup = match backup {
         Some(b) => b,
-        None => env::current_dir()
-            .map_err(|e| e.to_string())?
-            .join("orca")
-            .join("bots"),
+        None => {
+            let root = project_root().ok_or(
+                "não foi possível localizar a raiz do projeto (pasta '.git'); use --backup",
+            )?;
+            root.join("orca").join("bots")
+        }
     };
 
     let orca_dir = match orca_dir {
@@ -285,7 +306,7 @@ USO:
   orca-bots restore [opções]   # backup                   -> orca-dir
 
 OPÇÕES:
-  -b, --backup <dir>     Pasta de backup (default: ./orca/bots)
+  -b, --backup <dir>     Pasta de backup (default: <raiz do projeto>/orca/bots)
   -o, --orca-dir <dir>   Pasta de dados do orca (default: %APPDATA%\\orca)
       --clean            Espelho: remove o item no destino antes de copiar
       --dry-run          Simula, sem copiar nada

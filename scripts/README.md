@@ -12,8 +12,9 @@ save:    orca-dir (itens 'bot*')  ->  backup
 restore: backup                   ->  orca-dir
 ```
 
-A pasta de backup padrão é `orca/bots` relativa ao diretório onde você executou
-o comando. Feche o orca antes de rodar, para o SQLite ficar consistente.
+A pasta de backup padrão é `orca/bots` na raiz do projeto aberto (onde está a
+pasta `.git`), não no diretório onde você executou o comando. Feche o orca
+antes de rodar, para o SQLite ficar consistente.
 
 ## Duas versões (mesma funcionalidade)
 

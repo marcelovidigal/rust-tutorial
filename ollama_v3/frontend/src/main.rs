@@ -42,8 +42,9 @@ fn handle_key(state: &Rc<RefCell<App>>, key: KeyEvent) {
         (a.busy, a.picker.is_some())
     };
 
-    // Ctrl+O opens the model picker (blocked while generating).
-    if key.ctrl && key.code == KeyCode::Char('o') {
+    // F2 opens the model picker (blocked while generating). Not Ctrl+O: that
+    // is the browser's own "Open File" shortcut, and would fire alongside it.
+    if key.code == KeyCode::F(2) {
         if !busy {
             let mut a = state.borrow_mut();
             a.picker = a.model.or(Some(0)).filter(|_| !a.models.is_empty());
