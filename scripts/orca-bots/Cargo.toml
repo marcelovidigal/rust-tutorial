@@ -1,0 +1,11 @@
+[package]
+name = "orca-bots"
+version = "0.1.0"
+edition = "2024"
+description = "Transporta os bots internos do orca entre máquinas (save/restore)."
+
+[[bin]]
+name = "orca-bots"
+path = "src/main.rs"
+
+[dependencies]

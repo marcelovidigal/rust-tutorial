@@ -14,3 +14,15 @@ ollama/Cargo.lock
 ollama_v2/target/
 ollama_v2/temp/
 ollama_v2/Cargo.lock
+
+# ollama_v3 (Ratzilla: backend axum + frontend WASM)
+ollama_v3/backend/target/
+ollama_v3/frontend/target/
+ollama_v3/frontend/dist/
+ollama_v3/backend/dist/
+
+# ollama_v4 (HTML/JS + axum)
+ollama_v4/target/
+
+# scripts (CLI Rust orca-bots)
+scripts/orca-bots/target/

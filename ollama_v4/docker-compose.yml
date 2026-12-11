@@ -1,0 +1,51 @@
+# Two services on a private network:
+#   app    - the Rust web server (this project), the only thing exposed (:8080)
+#   ollama - the Ollama engine, reachable only from inside the stack
+#
+# A one-shot `model-init` pulls a model into Ollama's volume on first run.
+# Override the model with OLLAMA_MODEL (e.g. `OLLAMA_MODEL=qwen2.5 docker compose up`).
+#
+# Usage:
+#   docker compose up --build
+#   open http://localhost:8080
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Try the host's Ollama first; fall back to the containerized one.
+      OLLAMA_HOSTS: "http://host.docker.internal:11434,http://ollama:11434"
+    extra_hosts:
+      # Makes host.docker.internal resolve on Linux too (no-op on Desktop).
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    # No `ports:` — Ollama is private to the compose network.
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # One-shot: pulls a model so the app has something to talk to, then exits.
+  model-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_MODEL:-llama3.2}"]
+    restart: "no"
+
+volumes:
+  ollama:

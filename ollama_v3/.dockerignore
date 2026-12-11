@@ -1,0 +1,8 @@
+**/target
+**/dist
+.git
+*.md
+docs
+Dockerfile
+docker-compose.yml
+.dockerignore

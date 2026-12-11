@@ -1,0 +1,49 @@
+# ollama_v3 (Ratzilla). Independente do v4: tem seu próprio Ollama em container.
+#
+#   app    - backend axum servindo o WASM Ratzilla (único serviço exposto, :8080)
+#   ollama - engine Ollama, privado à rede do compose
+#
+# O app tenta primeiro o Ollama do HOST (host.docker.internal) e, se não houver,
+# cai para o Ollama do container. Um `model-init` baixa um modelo na primeira vez.
+#
+# Uso:
+#   docker compose up --build
+#   abra http://localhost:8080
+#   (modelo alternativo:  OLLAMA_MODEL=qwen2.5 docker compose up --build)
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      OLLAMA_HOSTS: "http://host.docker.internal:11434,http://ollama:11434"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  model-init:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_MODEL:-llama3.2}"]
+    restart: "no"
+
+volumes:
+  ollama:

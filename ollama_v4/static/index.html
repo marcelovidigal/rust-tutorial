@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ollama Chat</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <span class="title">Ollama Chat</span>
+    <select id="model" title="Model"></select>
+    <span id="status" class="status">loading models…</span>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Type a message… (Enter to send, Shift+Enter for newline)" autocomplete="off"></textarea>
+    <button id="send" type="submit">Send</button>
+    <button id="stop" type="button" hidden>Stop</button>
+  </form>
+
+  <script src="/app.js"></script>
+</body>
+</html>
